@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>我们俩的小游戏</title>
+<style>
+  :root {
+    --bg: #fff5f7;
+    --card: #ffffff;
+    --pink: #ff6b8b;
+    --pink-soft: #ffd6df;
+    --blue: #5b8def;
+    --blue-soft: #d9e5ff;
+    --ink: #3a2a33;
+    --muted: #9a8790;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 460px; padding: 20px 18px 40px; }
+  h1 { text-align: center; font-size: 26px; margin: 10px 0 4px; }
+  .sub { text-align: center; color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+  .card {
+    background: var(--card); border-radius: 20px; padding: 22px;
+    box-shadow: 0 6px 24px rgba(255, 107, 139, .12); margin-bottom: 16px;
+  }
+  .menu-btn {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    border: none; background: var(--card); border-radius: 20px; padding: 18px;
+    margin-bottom: 14px; cursor: pointer; text-align: left;
+    box-shadow: 0 6px 24px rgba(255, 107, 139, .12); color: var(--ink);
+    transition: transform .15s;
+  }
+  .menu-btn:active { transform: scale(.97); }
+  .menu-btn .emoji { font-size: 34px; }
+  .menu-btn b { display: block; font-size: 18px; }
+  .menu-btn span { color: var(--muted); font-size: 13px; }
+  .btn {
+    border: none; border-radius: 14px; padding: 14px 18px; font-size: 16px;
+    font-weight: 600; cursor: pointer; background: var(--pink); color: #fff;
+    width: 100%; transition: transform .15s, opacity .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: var(--pink-soft); color: var(--pink); }
+  .btn.blue { background: var(--blue); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .back { background: none; border: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 4px 0 14px; }
+  input[type=text] {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--pink-soft);
+    font-size: 16px; outline: none; margin-bottom: 10px; color: var(--ink);
+  }
+  input[type=text]:focus { border-color: var(--pink); }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .big-q { font-size: 21px; font-weight: 700; text-align: center; margin: 6px 0 20px; line-height: 1.5; }
+  .turn { text-align: center; font-size: 15px; margin-bottom: 10px; }
+  .tag { display: inline-block; padding: 3px 12px; border-radius: 99px; font-weight: 600; }
+  .tag.p1 { background: var(--pink-soft); color: var(--pink); }
+  .tag.p2 { background: var(--blue-soft); color: var(--blue); }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    border: 2px solid var(--pink-soft); background: #fff; border-radius: 14px;
+    padding: 14px; font-size: 17px; cursor: pointer; color: var(--ink);
+  }
+  .opt:active { background: var(--pink-soft); }
+  .score { display: flex; justify-content: space-around; text-align: center; margin-bottom: 14px; }
+  .score b { font-size: 26px; display: block; color: var(--pink); }
+  .result-emoji { font-size: 60px; text-align: center; margin: 6px 0; }
+  .cmp { display: flex; gap: 10px; margin: 12px 0 18px; }
+  .cmp div { flex: 1; border-radius: 14px; padding: 12px; text-align: center; }
+  .cmp .a { background: var(--pink-soft); }
+  .cmp .b { background: var(--blue-soft); }
+  .cmp small { display: block; color: var(--muted); margin-bottom: 4px; }
+
+  /* 真心话大冒险卡片 */
+  .flip { perspective: 1000px; height: 230px; margin-bottom: 16px; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform .6s; transform-style: preserve-3d;
+  }
+  .flip.on .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 22px; text-align: center; font-size: 19px; line-height: 1.55; font-weight: 600;
+  }
+  .face.front { background: linear-gradient(135deg, #ff8fa8, #ff6b8b); color: #fff; font-size: 52px; }
+  .face.back { background: #fff; transform: rotateY(180deg); box-shadow: 0 6px 24px rgba(255,107,139,.15); }
+  .face.back .kind { font-size: 13px; padding: 3px 12px; border-radius: 99px; margin-bottom: 12px; }
+  .kind.truth { background: var(--blue-soft); color: var(--blue); }
+  .kind.dare { background: var(--pink-soft); color: var(--pink); }
+
+  /* 今晚看什么 */
+  .slot {
+    height: 90px; border-radius: 18px; background: linear-gradient(135deg, #2b1f3a, #45305c);
+    color: #ffe9a8; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; margin-bottom: 14px; text-align: center; padding: 0 12px;
+  }
+  .slot.done { animation: pop .4s; }
+  @keyframes pop { 50% { transform: scale(1.08); } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    background: var(--pink-soft); color: var(--ink); border-radius: 99px; padding: 6px 10px 6px 14px;
+    font-size: 14px; display: flex; align-items: center; gap: 6px;
+  }
+  .chip button { border: none; background: none; color: var(--pink); font-size: 16px; cursor: pointer; padding: 0; }
+
+  .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .heart { position: absolute; bottom: -40px; animation: up 2.4s ease-in forwards; font-size: 26px; }
+  @keyframes up { to { transform: translateY(-110vh) rotate(30deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<div class="app">
+
+  <!-- 设置名字 -->
+  <section id="setup">
+    <h1>💞 我们俩的小游戏</h1>
+    <p class="sub">先告诉我你们是谁～</p>
+    <div class="card">
+      <label>宝贝 1 的名字</label>
+      <input type="text" id="n1" placeholder="比如：我" maxlength="8">
+      <label>宝贝 2 的名字</label>
+      <input type="text" id="n2" placeholder="比如：男朋友" maxlength="8">
+      <button class="btn" onclick="saveNames()">开始玩 ♡</button>
+    </div>
+  </section>
+
+  <!-- 主菜单 -->
+  <section id="menu" class="hidden">
+    <h1>💞 <span id="title-names"></span></h1>
+    <p class="sub">选一个玩吧，手机传来传去就行</p>
+    <button class="menu-btn" onclick="go('match')">
+      <div class="emoji">🧠</div>
+      <div><b>默契大考验</b><span>两人偷偷选答案，看看有多合拍</span></div>
+    </button>
+    <button class="menu-btn" onclick="go('td')">
+      <div class="emoji">🎴</div>
+      <div><b>真心话 · 大冒险</b><span>轮流抽卡，甜度可控</span></div>
+    </button>
+    <button class="menu-btn" onclick="go('movie')">
+      <div class="emoji">🎬</div>
+      <div><b>今晚看什么</b><span>选择困难症救星，抽一部电影</span></div>
+    </button>
+    <button class="menu-btn" onclick="go('love')">
+      <div class="emoji">💌</div>
+      <div><b>恋爱小问答</b><span>随机抽一个问题，一起聊聊</span></div>
+    </button>
+    <p class="center"><button class="back" onclick="resetNames()">换名字</button></p>
+  </section>
+
+  <!-- 默契大考验 -->
+  <section id="match" class="hidden">
+    <button class="back" onclick="go('menu')">← 返回</button>
+    <div class="card">
+      <div class="score">
+        <div><span id="m-round"></span><b id="m-r">1/10</b></div>
+        <div><span>默契值</span><b id="m-s">0</b></div>
+      </div>
+      <div id="m-play">
+        <div class="turn" id="m-turn"></div>
+        <div class="big-q" id="m-q"></div>
+        <div class="opts" id="m-opts"></div>
+      </div>
+      <div id="m-pass" class="hidden center">
+        <div class="result-emoji">🙈</div>
+        <p class="big-q">选好啦！<br>把手机交给 <span id="m-next"></span></p>
+        <button class="btn blue" onclick="matchShowP2()">我拿到了</button>
+      </div>
+      <div id="m-res" class="hidden">
+        <div class="result-emoji" id="m-emoji"></div>
+        <div class="big-q" id="m-msg"></div>
+        <div class="cmp">
+          <div class="a"><small id="m-n1"></small><span id="m-a1"></span></div>
+          <div class="b"><small id="m-n2"></small><span id="m-a2"></span></div>
+        </div>
+        <button class="btn" id="m-nextbtn" onclick="matchNext()">下一题</button>
+      </div>
+      <div id="m-end" class="hidden center">
+        <div class="result-emoji" id="m-end-emoji"></div>
+        <div class="big-q" id="m-end-msg"></div>
+        <button class="btn" onclick="matchStart()">再来一轮</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 真心话大冒险 -->
+  <section id="td" class="hidden">
+    <button class="back" onclick="go('menu')">← 返回</button>
+    <div class="turn">轮到 <span id="td-who" class="tag p1"></span> 啦</div>
+    <div class="flip" id="flip">
+      <div class="flip-inner">
+        <div class="face front">🎴</div>
+        <div class="face back">
+          <div class="kind" id="td-kind"></div>
+          <div id="td-text"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" id="td-pick">
+      <button class="btn blue" onclick="draw('truth')">真心话</button>
+      <button class="btn" onclick="draw('dare')">大冒险</button>
+    </div>
+    <div class="row hidden" id="td-after">
+      <button class="btn ghost" onclick="redraw()">换一张</button>
+      <button class="btn" onclick="tdNext()">完成，换人 →</button>
+    </div>
+    <p class="center" style="margin-top:14px">
+      <label style="display:inline">甜度：</label>
+      <button class="back" id="lvl-btn" onclick="toggleLevel()" style="padding:0;color:var(--pink);font-weight:600"></button>
+    </p>
+  </section>
+
+  <!-- 今晚看什么 -->
+  <section id="movie" class="hidden">
+    <button class="back" onclick="go('menu')">← 返回</button>
+    <div class="slot" id="slot">🍿 今晚看……</div>
+    <button class="btn" id="spin-btn" onclick="spin()">抽一部！</button>
+    <div class="card" style="margin-top:16px">
+      <label>片单（可以加你们想看的）</label>
+      <div class="row">
+        <input type="text" id="mv-in" placeholder="输入片名" maxlength="20" style="flex:3">
+        <button class="btn ghost" style="flex:1;height:48px;padding:0" onclick="addMovie()">添加</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="center" style="margin:12px 0 0"><button class="back" style="padding:0" onclick="resetMovies()">恢复默认片单</button></p>
+    </div>
+  </section>
+
+  <!-- 恋爱小问答 -->
+  <section id="love" class="hidden">
+    <button class="back" onclick="go('menu')">← 返回</button>
+    <div class="card">
+      <div class="result-emoji">💌</div>
+      <div class="big-q" id="love-q"></div>
+      <p class="center" style="color:var(--muted);font-size:14px;margin-top:-8px">两个人都要回答哦</p>
+      <button class="btn" onclick="loveNext()">下一个问题</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let names = store.get('names', null);
+
+function hearts(n = 14) {
+  const box = $('hearts');
+  const list = ['💗', '💖', '💕', '❤️', '✨'];
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = list[i % list.length];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDelay = Math.random() * .6 + 's';
+    box.appendChild(h);
+    setTimeout(() => h.remove(), 3200);
+  }
+}
+
+function go(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  if (id === 'match') matchStart();
+  if (id === 'td') tdInit();
+  if (id === 'movie') renderChips();
+  if (id === 'love') loveNext();
+  window.scrollTo(0, 0);
+}
+
+function saveNames() {
+  names = [$('n1').value.trim() || '我', $('n2').value.trim() || '男朋友'];
+  store.set('names', names);
+  showMenu();
+}
+function resetNames() { $('n1').value = names[0]; $('n2').value = names[1]; go('setup'); }
+function showMenu() { $('title-names').textContent = names[0] + ' & ' + names[1]; go('menu'); }
+
+/* ---------- 默契大考验 ---------- */
+const MATCH_QS = [
+  ['周末更想', '宅家躺平', '出门约会'],
+  ['夜宵选', '烧烤', '火锅', '炸鸡', '泡面'],
+  ['旅行去', '海边', '雪山', '古镇', '大城市'],
+  ['吵架后谁先低头', names => names[0], names => names[1]],
+  ['更喜欢', '猫', '狗'],
+  ['看电影选', '爱情片', '喜剧片', '恐怖片', '动画片'],
+  ['谁更爱吃醋', names => names[0], names => names[1]],
+  ['理想的约会时间', '早上', '下午', '晚上', '深夜'],
+  ['谁先说的喜欢', names => names[0], names => names[1]],
+  ['奶茶甜度', '全糖', '半糖', '少糖', '不要糖'],
+  ['谁更会做饭', names => names[0], names => names[1], '都不会 😂'],
+  ['收到礼物更喜欢', '实用的', '浪漫的', '吃的', '红包'],
+  ['谁睡觉更晚', names => names[0], names => names[1]],
+  ['更想一起养', '一只猫', '一只狗', '一盆植物', '彼此就够了'],
+  ['吵架时更可能', '冷战', '马上说清楚', '先吃饭再说'],
+  ['谁更粘人', names => names[0], names => names[1]],
+  ['一起出门迟到通常是因为谁', names => names[0], names => names[1]],
+  ['最想一起做的事', '看日出', '去游乐园', '学做一道菜', '通宵打游戏'],
+  ['谁拍照技术更好', names => names[0], names => names[1]],
+  ['下雨天适合', '睡觉', '看电影', '出去踩水', '打电话聊天'],
+];
+let m = {};
+function matchStart() {
+  m = { qs: shuffle(MATCH_QS).slice(0, 10), i: 0, score: 0, a1: null };
+  $('m-end').classList.add('hidden');
+  matchRender();
+}
+function matchRender() {
+  const q = m.qs[m.i];
+  m.opts = q.slice(1).map(o => typeof o === 'function' ? o(names) : o);
+  $('m-round').textContent = '题目';
+  $('m-r').textContent = (m.i + 1) + '/' + m.qs.length;
+  $('m-s').textContent = m.score;
+  $('m-play').classList.remove('hidden');
+  $('m-pass').classList.add('hidden');
+  $('m-res').classList.add('hidden');
+  matchAsk(0);
+}
+function matchAsk(p) {
+  const q = m.qs[m.i];
+  $('m-turn').innerHTML = `<span class="tag p${p + 1}">${names[p]}</span> 偷偷选，别让 ta 看到！`;
+  $('m-q').textContent = q[0] + '？';
+  const box = $('m-opts');
+  box.innerHTML = '';
+  m.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o;
+    b.onclick = () => p === 0 ? matchP1(o) : matchP2(o);
+    box.appendChild(b);
+  });
+}
+function matchP1(o) {
+  m.a1 = o;
+  $('m-play').classList.add('hidden');
+  $('m-next').textContent = names[1];
+  $('m-pass').classList.remove('hidden');
+}
+function matchShowP2() {
+  $('m-pass').classList.add('hidden');
+  $('m-play').classList.remove('hidden');
+  matchAsk(1);
+}
+function matchP2(o) {
+  const same = o === m.a1;
+  if (same) { m.score += 10; hearts(); }
+  $('m-s').textContent = m.score;
+  $('m-play').classList.add('hidden');
+  $('m-res').classList.remove('hidden');
+  $('m-emoji').textContent = same ? '🥰' : '🤔';
+  $('m-msg').textContent = same ? '心有灵犀！+10' : '哎呀，不一样～';
+  $('m-n1').textContent = names[0]; $('m-a1').textContent = m.a1;
+  $('m-n2').textContent = names[1]; $('m-a2').textContent = o;
+  $('m-nextbtn').textContent = m.i === m.qs.length - 1 ? '看结果' : '下一题';
+}
+function matchNext() {
+  m.i++;
+  if (m.i < m.qs.length) return matchRender();
+  $('m-res').classList.add('hidden');
+  $('m-end').classList.remove('hidden');
+  const s = m.score;
+  const [e, t] = s >= 90 ? ['💍', '天生一对！简直是同一个灵魂'] :
+                 s >= 70 ? ['🥰', '超级默契，羡煞旁人'] :
+                 s >= 50 ? ['😊', '还不错哦，继续加深了解吧'] :
+                 s >= 30 ? ['🤭', '互补型情侣，也很甜'] :
+                           ['😂', '今晚好好聊聊天吧！'];
+  $('m-end-emoji').textContent = e;
+  $('m-end-msg').innerHTML = `默契值 <span style="color:var(--pink)">${s}</span> 分<br>${t}`;
+  $('m-r').textContent = '完成';
+  if (s >= 50) hearts(24);
+}
+
+/* ---------- 真心话大冒险 ---------- */
+const TD = {
+  sweet: {
+    truth: [
+      '第一次见到我时，对我的第一印象是什么？',
+      '你是什么时候确定喜欢我的？',
+      '我做过最让你心动的一件事是什么？',
+      '你最喜欢我身上哪个地方？',
+      '有没有偷偷翻过我的手机/朋友圈？',
+      '你心里给我们的恋爱打几分？为什么？',
+      '我们在一起后你改变最大的一点是什么？',
+      '你最想和我一起去哪里旅行？',
+      '我生气的时候你内心在想什么？',
+      '说一件你一直没告诉我的小秘密',
+      '如果可以回到我们认识的那天，你想做什么不一样的事？',
+      '你觉得我最可爱的一个小习惯是什么？',
+      '我们之间你最难忘的一天是哪天？',
+      '你有没有因为我偷偷哭过/偷偷笑过？',
+      '你给我的备注是什么？为什么？',
+    ],
+    dare: [
+      '对着对方深情地说三句土味情话',
+      '给对方一个 10 秒的拥抱',
+      '模仿对方生气时的样子',
+      '用撒娇的语气说"我错了"',
+      '给对方按摩肩膀 1 分钟',
+      '用对方的手机发一条朋友圈夸对方（可以设仅自己可见😂）',
+      '盯着对方的眼睛 20 秒，不许笑',
+      '给对方唱一首情歌的副歌',
+      '用三个词形容对方，并解释原因',
+      '亲一下对方的额头',
+      '学一种小动物向对方求抱抱',
+      '让对方在你脸上画一个小图案（可以用口红/笔）',
+      '用五秒钟想一个对方的新昵称并叫三遍',
+      '接下来三轮都要叫对方"宝贝"',
+      '把手机相册里你们最丑的合照给对方看',
+    ],
+  },
+  spicy: {
+    truth: [
+      '我们第一次牵手的时候你在想什么？',
+      '你最喜欢我穿什么样的衣服？',
+      '你觉得我们之间最心动的瞬间是哪一刻？',
+      '你最想让我对你做的一件浪漫的事是什么？',
+      '你会不会偷偷看我睡觉的样子？',
+      '你觉得我什么时候最有魅力？',
+      '你做过关于我的梦吗？说说看',
+      '你最喜欢我们哪一次约会？为什么？',
+    ],
+    dare: [
+      '在对方耳边小声说一句情话',
+      '给对方一个公主抱/被公主抱（注意安全！）',
+      '牵着对方的手，十指相扣 1 分钟',
+      '亲对方的脸颊三下',
+      '和对方跳一支 30 秒的慢舞',
+      '用最温柔的声音说晚安，就像要睡了一样',
+      '让对方选一个部位，你亲一下（脸、手、额头……）',
+      '给对方一个法式的…眼神 😏 持续 10 秒',
+    ],
+  },
+};
+let td = { turn: 0, level: 'sweet', kind: null, used: new Set() };
+function tdInit() { tdUpdateWho(); $('lvl-btn').textContent = td.level === 'sweet' ? '🍬 甜甜的（点我切换）' : '🌶️ 微辣（点我切换）'; tdResetCard(); }
+function tdUpdateWho() {
+  const w = $('td-who');
+  w.textContent = names[td.turn];
+  w.className = 'tag p' + (td.turn + 1);
+}
+function tdResetCard() {
+  $('flip').classList.remove('on');
+  $('td-pick').classList.remove('hidden');
+  $('td-after').classList.add('hidden');
+}
+function draw(kind) {
+  td.kind = kind;
+  let pool = TD[td.level][kind].filter(t => !td.used.has(t));
+  if (!pool.length) { TD[td.level][kind].forEach(t => td.used.delete(t)); pool = TD[td.level][kind]; }
+  const t = pool[Math.random() * pool.length | 0];
+  td.used.add(t);
+  const k = $('td-kind');
+  k.textContent = kind === 'truth' ? '真心话' : '大冒险';
+  k.className = 'kind ' + kind;
+  $('td-text').textContent = t;
+  $('flip').classList.add('on');
+  $('td-pick').classList.add('hidden');
+  $('td-after').classList.remove('hidden');
+}
+function redraw() {
+  $('flip').classList.remove('on');
+  setTimeout(() => draw(td.kind), 350);
+}
+function tdNext() {
+  hearts(8);
+  td.turn = 1 - td.turn;
+  tdUpdateWho();
+  tdResetCard();
+}
+function toggleLevel() { td.level = td.level === 'sweet' ? 'spicy' : 'sweet'; tdInit(); }
+
+/* ---------- 今晚看什么 ---------- */
+const DEFAULT_MOVIES = [
+  '怦然心动', '泰坦尼克号', '你的名字。', '爱乐之城', '恋恋笔记本',
+  '真爱至上', '时空恋旅人', '千与千寻', '飞屋环游记', '寻梦环游记',
+  '那些年，我们一起追的女孩', '情书', '星际穿越', '疯狂动物城', '海上钢琴师',
+  '天使爱美丽', '罗马假日', '当幸福来敲门', '楚门的世界', '夏洛特烦恼',
+];
+let movies = store.get('movies', DEFAULT_MOVIES.slice());
+function renderChips() {
+  const box = $('chips');
+  box.innerHTML = '';
+  movies.forEach((mv, i) => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = mv;
+    const x = document.createElement('button');
+    x.textContent = '×';
+    x.onclick = () => { movies.splice(i, 1); store.set('movies', movies); renderChips(); };
+    c.appendChild(x);
+    box.appendChild(c);
+  });
+}
+function addMovie() {
+  const v = $('mv-in').value.trim();
+  if (!v) return;
+  movies.push(v);
+  store.set('movies', movies);
+  $('mv-in').value = '';
+  renderChips();
+}
+$('mv-in').addEventListener('keydown', e => { if (e.key === 'Enter') addMovie(); });
+function resetMovies() { movies = DEFAULT_MOVIES.slice(); store.set('movies', movies); renderChips(); }
+let spinning = false;
+function spin() {
+  if (spinning) return;
+  if (!movies.length) { $('slot').textContent = '片单是空的哦～'; return; }
+  spinning = true;
+  const slot = $('slot');
+  slot.classList.remove('done');
+  let n = 0, delay = 50;
+  const total = 22 + (Math.random() * 8 | 0);
+  const tick = () => {
+    slot.textContent = movies[Math.random() * movies.length | 0];
+    n++;
+    if (n < total) { delay *= 1.1; setTimeout(tick, delay); }
+    else {
+      slot.textContent = '🎬 ' + slot.textContent;
+      slot.classList.add('done');
+      hearts(10);
+      spinning = false;
+    }
+  };
+  tick();
+}
+
+/* ---------- 恋爱小问答 ---------- */
+const LOVE_QS = [
+  '如果我们一起开一家店，会开什么店？',
+  '十年后的周末早上，我们在做什么？',
+  '描述一下你心中完美的一天约会',
+  '我们之间有什么只有彼此才懂的梗？',
+  '如果能和对方交换一天身体，你最想做什么？',
+  '你觉得我们最像哪一对动画/电影里的情侣？',
+  '一起许一个今年想完成的小愿望吧',
+  '对方做的哪道菜/买的哪样吃的让你念念不忘？',
+  '如果我们中了 500 万，第一件事做什么？',
+  '说一件对方为你做过但对方自己可能忘了的事',
+  '如果要给我们的故事拍一部电影，叫什么名字？',
+  '你觉得我们俩谁更像小孩子？举个例子',
+  '有什么事是你想和我一起第一次尝试的？',
+  '如果吵架了，你希望对方怎么哄你？',
+  '我们第一次约会都做了什么？还记得细节吗？',
+  '如果我们养一只宠物，给它起什么名字？',
+  '对方最让你安心的一个瞬间是什么？',
+  '说出三件今天/这周因为对方而开心的小事',
+];
+let loveOrder = [], loveI = 0;
+function loveNext() {
+  if (loveI >= loveOrder.length) { loveOrder = shuffle(LOVE_QS); loveI = 0; }
+  $('love-q').textContent = loveOrder[loveI++];
+}
+
+if (names) showMenu();
+</script>
+</body>
+</html>
