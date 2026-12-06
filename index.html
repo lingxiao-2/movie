@@ -2,568 +2,552 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>我们俩的小游戏</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我们的点点滴滴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fff5f7;
-    --card: #ffffff;
-    --pink: #ff6b8b;
-    --pink-soft: #ffd6df;
-    --blue: #5b8def;
-    --blue-soft: #d9e5ff;
-    --ink: #3a2a33;
-    --muted: #9a8790;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; min-height: 100vh;
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--ink);
-    display: flex; justify-content: center;
-  }
-  .app { width: 100%; max-width: 460px; padding: 20px 18px 40px; }
-  h1 { text-align: center; font-size: 26px; margin: 10px 0 4px; }
-  .sub { text-align: center; color: var(--muted); margin: 0 0 22px; font-size: 14px; }
-  .card {
-    background: var(--card); border-radius: 20px; padding: 22px;
-    box-shadow: 0 6px 24px rgba(255, 107, 139, .12); margin-bottom: 16px;
-  }
-  .menu-btn {
-    display: flex; align-items: center; gap: 14px; width: 100%;
-    border: none; background: var(--card); border-radius: 20px; padding: 18px;
-    margin-bottom: 14px; cursor: pointer; text-align: left;
-    box-shadow: 0 6px 24px rgba(255, 107, 139, .12); color: var(--ink);
-    transition: transform .15s;
-  }
-  .menu-btn:active { transform: scale(.97); }
-  .menu-btn .emoji { font-size: 34px; }
-  .menu-btn b { display: block; font-size: 18px; }
-  .menu-btn span { color: var(--muted); font-size: 13px; }
-  .btn {
-    border: none; border-radius: 14px; padding: 14px 18px; font-size: 16px;
-    font-weight: 600; cursor: pointer; background: var(--pink); color: #fff;
-    width: 100%; transition: transform .15s, opacity .15s;
-  }
-  .btn:active { transform: scale(.97); }
-  .btn.ghost { background: var(--pink-soft); color: var(--pink); }
-  .btn.blue { background: var(--blue); }
-  .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
-  .back { background: none; border: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 4px 0 14px; }
-  input[type=text] {
-    width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--pink-soft);
-    font-size: 16px; outline: none; margin-bottom: 10px; color: var(--ink);
-  }
-  input[type=text]:focus { border-color: var(--pink); }
-  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
-  .hidden { display: none !important; }
-  .center { text-align: center; }
-  .big-q { font-size: 21px; font-weight: 700; text-align: center; margin: 6px 0 20px; line-height: 1.5; }
-  .turn { text-align: center; font-size: 15px; margin-bottom: 10px; }
-  .tag { display: inline-block; padding: 3px 12px; border-radius: 99px; font-weight: 600; }
-  .tag.p1 { background: var(--pink-soft); color: var(--pink); }
-  .tag.p2 { background: var(--blue-soft); color: var(--blue); }
-  .opts { display: grid; gap: 10px; }
-  .opt {
-    border: 2px solid var(--pink-soft); background: #fff; border-radius: 14px;
-    padding: 14px; font-size: 17px; cursor: pointer; color: var(--ink);
-  }
-  .opt:active { background: var(--pink-soft); }
-  .score { display: flex; justify-content: space-around; text-align: center; margin-bottom: 14px; }
-  .score b { font-size: 26px; display: block; color: var(--pink); }
-  .result-emoji { font-size: 60px; text-align: center; margin: 6px 0; }
-  .cmp { display: flex; gap: 10px; margin: 12px 0 18px; }
-  .cmp div { flex: 1; border-radius: 14px; padding: 12px; text-align: center; }
-  .cmp .a { background: var(--pink-soft); }
-  .cmp .b { background: var(--blue-soft); }
-  .cmp small { display: block; color: var(--muted); margin-bottom: 4px; }
+/*
+VOICE: 温柔、私密，像两个人一起写的手帐，克制不吵闹。
+IDEA: 一本拍立得相册 + 恋爱日记，每一条回忆是一张贴在时间线上的卡片。
+PICTURE: 顶部「在一起第 N 天」大数字与两人名字，下方是按月份排开的回忆卡片和照片。
+COLOUR and TYPE: 莓红为主、腮红粉为辅、一点金色点缀；标题 ZCOOL XiaoWei，正文系统字体。
+LAYOUT: 单列居中，最宽 720px；手机上同样一列，底部固定「记一笔」按钮。
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff6f7,#1a0f14);
+  --paper:light-dark(#ffffff,#271820);
+  --ink:light-dark(#3b1f2b,#f6e6ec);
+  --muted:light-dark(#957a85,#b8a0aa);
+  --berry:light-dark(#b3325c,#ff8fb0);
+  --blush:light-dark(#ffe1e8,#3d2230);
+  --line:light-dark(#f3d3dc,#3a2530);
+  --gold:light-dark(#c8962e,#e6bd5c);
+  --shadow:light-dark(0 4px 18px rgba(179,50,92,.10),0 4px 18px rgba(0,0,0,.35));
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 120px}
+h1,h2,.serif{font-family:"ZCOOL XiaoWei","Songti SC",serif;font-weight:400}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
 
-  /* 真心话大冒险卡片 */
-  .flip { perspective: 1000px; height: 230px; margin-bottom: 16px; }
-  .flip-inner {
-    position: relative; width: 100%; height: 100%;
-    transition: transform .6s; transform-style: preserve-3d;
-  }
-  .flip.on .flip-inner { transform: rotateY(180deg); }
-  .face {
-    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 22px; text-align: center; font-size: 19px; line-height: 1.55; font-weight: 600;
-  }
-  .face.front { background: linear-gradient(135deg, #ff8fa8, #ff6b8b); color: #fff; font-size: 52px; }
-  .face.back { background: #fff; transform: rotateY(180deg); box-shadow: 0 6px 24px rgba(255,107,139,.15); }
-  .face.back .kind { font-size: 13px; padding: 3px 12px; border-radius: 99px; margin-bottom: 12px; }
-  .kind.truth { background: var(--blue-soft); color: var(--blue); }
-  .kind.dare { background: var(--pink-soft); color: var(--pink); }
+/* hero */
+.hero{text-align:center;padding:40px 0 22px}
+.names{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+.names .h{color:var(--berry);display:inline-block;margin:0 10px;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.days{margin:18px 0 4px;color:var(--muted)}
+.days b{display:block;font-family:"ZCOOL XiaoWei",serif;font-weight:400;font-size:clamp(64px,18vw,104px);line-height:1;color:var(--berry)}
+.since{color:var(--muted);font-size:14px}
+.next{display:inline-block;margin-top:14px;background:var(--blush);color:var(--berry);border-radius:99px;padding:6px 16px;font-size:14px}
+.me{margin-top:14px;font-size:13px;color:var(--muted)}
+.me button{border:0;background:none;padding:4px 8px;border-radius:99px;color:var(--muted)}
+.me button.on{background:var(--berry);color:#fff}
 
-  /* 今晚看什么 */
-  .slot {
-    height: 90px; border-radius: 18px; background: linear-gradient(135deg, #2b1f3a, #45305c);
-    color: #ffe9a8; display: flex; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 700; margin-bottom: 14px; text-align: center; padding: 0 12px;
-  }
-  .slot.done { animation: pop .4s; }
-  @keyframes pop { 50% { transform: scale(1.08); } }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .chip {
-    background: var(--pink-soft); color: var(--ink); border-radius: 99px; padding: 6px 10px 6px 14px;
-    font-size: 14px; display: flex; align-items: center; gap: 6px;
-  }
-  .chip button { border: none; background: none; color: var(--pink); font-size: 16px; cursor: pointer; padding: 0; }
+/* tabs */
+.tabs{display:flex;gap:6px;background:var(--paper);padding:5px;border-radius:16px;box-shadow:var(--shadow);margin:8px 0 18px;position:sticky;top:8px;z-index:5}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;border-radius:12px;min-height:44px;color:var(--muted)}
+.tabs button.on{background:var(--berry);color:#fff}
 
-  .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-  .heart { position: absolute; bottom: -40px; animation: up 2.4s ease-in forwards; font-size: 26px; }
-  @keyframes up { to { transform: translateY(-110vh) rotate(30deg); opacity: 0; } }
+.card{background:var(--paper);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.tool{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tool input{flex:1 1 180px}
+input[type=text],input[type=date],textarea,select{width:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--berry)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.btn{border:0;border-radius:12px;background:var(--berry);color:#fff;padding:11px 18px;min-height:44px;font-weight:600}
+.btn.soft{background:var(--blush);color:var(--berry)}
+.btn.plain{background:none;color:var(--muted);font-weight:400}
+.btn.danger{background:none;color:#d0395b;font-weight:400}
+.chipf{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;min-height:40px;color:var(--muted)}
+.chipf.on{border-color:var(--berry);color:var(--berry)}
+
+/* timeline */
+.month{font-family:"ZCOOL XiaoWei",serif;font-size:22px;color:var(--berry);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.month::after{content:"";flex:1;height:1px;background:var(--line)}
+.mo{position:relative}
+.mo .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mo .date{font-size:13px;color:var(--muted);white-space:nowrap}
+.mo h3{margin:4px 0 6px;font-size:19px;line-height:1.35}
+.mo .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.mo .by{font-size:12px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mo .acts button{border:0;background:none;color:var(--muted);padding:6px 8px;min-height:36px;font-size:13px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--blush);cursor:zoom-in;display:block}
+.ph.one{grid-template-columns:1fr}.ph.one img{aspect-ratio:auto;max-height:420px}
+.mood{font-size:22px;margin-right:6px}
+
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty .serif{font-size:22px;color:var(--ink);margin-bottom:6px}
+
+/* dates */
+.dt{display:flex;align-items:center;gap:14px}
+.dt .n{min-width:84px;text-align:center}
+.dt .n b{display:block;font-family:"ZCOOL XiaoWei",serif;font-weight:400;font-size:34px;line-height:1;color:var(--berry)}
+.dt .n span{font-size:12px;color:var(--muted)}
+.dt .i{flex:1}
+.dt .i div:first-child{font-weight:600}
+.dt .i div:last-child{font-size:13px;color:var(--muted)}
+.dt .x{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px}
+
+/* wishes */
+.wi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wi:last-child{border-bottom:0}
+.wi .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--berry);background:none;flex:none;color:#fff;font-size:15px}
+.wi.done .ck{background:var(--berry)}
+.wi .t{flex:1;overflow-wrap:anywhere}
+.wi.done .t{text-decoration:line-through;color:var(--muted)}
+.wi .d{font-size:12px;color:var(--muted);white-space:nowrap}
+.wi .x{border:0;background:none;color:var(--muted);min-width:36px;min-height:36px}
+.prog{height:8px;border-radius:99px;background:var(--blush);overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--berry);border-radius:99px;transition:width .4s}
+
+/* fab + dialogs */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));border:0;background:var(--berry);color:#fff;border-radius:99px;padding:14px 28px;font-size:17px;font-weight:600;box-shadow:0 8px 24px rgba(179,50,92,.35);z-index:10}
+dialog{border:0;border-radius:20px;padding:0;background:var(--paper);color:var(--ink);width:min(560px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(40,10,25,.45)}
+dialog form{padding:20px}
+dialog h2{margin:0 0 4px;font-size:24px}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.moods button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;font-size:22px;width:46px;height:46px}
+.moods button.on{border-color:var(--berry);background:var(--blush)}
+.who{display:flex;gap:8px}
+.who button{flex:1}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:8px}
+.prev div{position:relative}
+.prev img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.prev button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:1}
+.addph{border:2px dashed var(--line);border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:28px;background:none;width:100%}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.err{color:#d0395b;font-size:14px;margin-top:8px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:10px 0}
+#viewer{background:#000;width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;display:none;align-items:center;justify-content:center}
+#viewer[open]{display:flex}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.names .h{animation:none}}
 </style>
 </head>
 <body>
-<div class="hearts" id="hearts"></div>
-<div class="app">
+<div class="wrap">
+  <header class="hero" id="hero">
+    <h1 class="names"><span id="n1">我</span><span class="h">♥</span><span id="n2">你</span></h1>
+    <div class="days">我们在一起<b id="days">—</b>天</div>
+    <div class="since" id="since">还没设置在一起的日子</div>
+    <div class="next hidden" id="next"></div>
+    <div class="me">我是：<button id="me0"></button><button id="me1"></button> · <button id="editInfo">修改资料</button></div>
+  </header>
 
-  <!-- 设置名字 -->
-  <section id="setup">
-    <h1>💞 我们俩的小游戏</h1>
-    <p class="sub">先告诉我你们是谁～</p>
+  <div class="note hidden" id="status"></div>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="moments" class="on">回忆</button>
+    <button data-tab="dates">纪念日</button>
+    <button data-tab="wishes">一起要做的事</button>
+  </nav>
+
+  <section id="tab-moments">
+    <div class="tool">
+      <input type="text" id="q" placeholder="搜索回忆…">
+      <button class="chipf" id="fPhoto">只看有照片</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-dates" class="hidden">
     <div class="card">
-      <label>宝贝 1 的名字</label>
-      <input type="text" id="n1" placeholder="比如：我" maxlength="8">
-      <label>宝贝 2 的名字</label>
-      <input type="text" id="n2" placeholder="比如：男朋友" maxlength="8">
-      <button class="btn" onclick="saveNames()">开始玩 ♡</button>
+      <h2 class="serif" style="margin:0 0 4px;font-size:22px">添加一个日子</h2>
+      <div class="tool" style="margin:8px 0 0">
+        <input type="text" id="dName" placeholder="比如：他的生日、第一次旅行" maxlength="30">
+        <input type="date" id="dDate" style="flex:0 1 170px">
+        <select id="dRep" style="flex:0 1 120px"><option value="year">每年</option><option value="once">只一次</option></select>
+        <button class="btn" id="dAdd">添加</button>
+      </div>
     </div>
+    <div id="dateList"></div>
   </section>
 
-  <!-- 主菜单 -->
-  <section id="menu" class="hidden">
-    <h1>💞 <span id="title-names"></span></h1>
-    <p class="sub">选一个玩吧，手机传来传去就行</p>
-    <button class="menu-btn" onclick="go('match')">
-      <div class="emoji">🧠</div>
-      <div><b>默契大考验</b><span>两人偷偷选答案，看看有多合拍</span></div>
-    </button>
-    <button class="menu-btn" onclick="go('td')">
-      <div class="emoji">🎴</div>
-      <div><b>真心话 · 大冒险</b><span>轮流抽卡，甜度可控</span></div>
-    </button>
-    <button class="menu-btn" onclick="go('movie')">
-      <div class="emoji">🎬</div>
-      <div><b>今晚看什么</b><span>选择困难症救星，抽一部电影</span></div>
-    </button>
-    <button class="menu-btn" onclick="go('love')">
-      <div class="emoji">💌</div>
-      <div><b>恋爱小问答</b><span>随机抽一个问题，一起聊聊</span></div>
-    </button>
-    <p class="center"><button class="back" onclick="resetNames()">换名字</button></p>
-  </section>
-
-  <!-- 默契大考验 -->
-  <section id="match" class="hidden">
-    <button class="back" onclick="go('menu')">← 返回</button>
+  <section id="tab-wishes" class="hidden">
     <div class="card">
-      <div class="score">
-        <div><span id="m-round"></span><b id="m-r">1/10</b></div>
-        <div><span>默契值</span><b id="m-s">0</b></div>
-      </div>
-      <div id="m-play">
-        <div class="turn" id="m-turn"></div>
-        <div class="big-q" id="m-q"></div>
-        <div class="opts" id="m-opts"></div>
-      </div>
-      <div id="m-pass" class="hidden center">
-        <div class="result-emoji">🙈</div>
-        <p class="big-q">选好啦！<br>把手机交给 <span id="m-next"></span></p>
-        <button class="btn blue" onclick="matchShowP2()">我拿到了</button>
-      </div>
-      <div id="m-res" class="hidden">
-        <div class="result-emoji" id="m-emoji"></div>
-        <div class="big-q" id="m-msg"></div>
-        <div class="cmp">
-          <div class="a"><small id="m-n1"></small><span id="m-a1"></span></div>
-          <div class="b"><small id="m-n2"></small><span id="m-a2"></span></div>
-        </div>
-        <button class="btn" id="m-nextbtn" onclick="matchNext()">下一题</button>
-      </div>
-      <div id="m-end" class="hidden center">
-        <div class="result-emoji" id="m-end-emoji"></div>
-        <div class="big-q" id="m-end-msg"></div>
-        <button class="btn" onclick="matchStart()">再来一轮</button>
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted)"><span>已经完成</span><span id="wCount">0 / 0</span></div>
+      <div class="prog"><i id="wBar" style="width:0"></i></div>
+      <div class="tool" style="margin:0">
+        <input type="text" id="wIn" placeholder="比如：一起看一次日出" maxlength="60">
+        <button class="btn" id="wAdd">加上</button>
       </div>
     </div>
-  </section>
-
-  <!-- 真心话大冒险 -->
-  <section id="td" class="hidden">
-    <button class="back" onclick="go('menu')">← 返回</button>
-    <div class="turn">轮到 <span id="td-who" class="tag p1"></span> 啦</div>
-    <div class="flip" id="flip">
-      <div class="flip-inner">
-        <div class="face front">🎴</div>
-        <div class="face back">
-          <div class="kind" id="td-kind"></div>
-          <div id="td-text"></div>
-        </div>
-      </div>
-    </div>
-    <div class="row" id="td-pick">
-      <button class="btn blue" onclick="draw('truth')">真心话</button>
-      <button class="btn" onclick="draw('dare')">大冒险</button>
-    </div>
-    <div class="row hidden" id="td-after">
-      <button class="btn ghost" onclick="redraw()">换一张</button>
-      <button class="btn" onclick="tdNext()">完成，换人 →</button>
-    </div>
-    <p class="center" style="margin-top:14px">
-      <label style="display:inline">甜度：</label>
-      <button class="back" id="lvl-btn" onclick="toggleLevel()" style="padding:0;color:var(--pink);font-weight:600"></button>
-    </p>
-  </section>
-
-  <!-- 今晚看什么 -->
-  <section id="movie" class="hidden">
-    <button class="back" onclick="go('menu')">← 返回</button>
-    <div class="slot" id="slot">🍿 今晚看……</div>
-    <button class="btn" id="spin-btn" onclick="spin()">抽一部！</button>
-    <div class="card" style="margin-top:16px">
-      <label>片单（可以加你们想看的）</label>
-      <div class="row">
-        <input type="text" id="mv-in" placeholder="输入片名" maxlength="20" style="flex:3">
-        <button class="btn ghost" style="flex:1;height:48px;padding:0" onclick="addMovie()">添加</button>
-      </div>
-      <div class="chips" id="chips"></div>
-      <p class="center" style="margin:12px 0 0"><button class="back" style="padding:0" onclick="resetMovies()">恢复默认片单</button></p>
-    </div>
-  </section>
-
-  <!-- 恋爱小问答 -->
-  <section id="love" class="hidden">
-    <button class="back" onclick="go('menu')">← 返回</button>
-    <div class="card">
-      <div class="result-emoji">💌</div>
-      <div class="big-q" id="love-q"></div>
-      <p class="center" style="color:var(--muted);font-size:14px;margin-top:-8px">两个人都要回答哦</p>
-      <button class="btn" onclick="loveNext()">下一个问题</button>
-    </div>
+    <div class="card" id="wList"></div>
   </section>
 </div>
 
-<script>
-const $ = id => document.getElementById(id);
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const store = {
-  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-};
-let names = store.get('names', null);
+<button class="fab" id="fab">＋ 记一笔</button>
 
-function hearts(n = 14) {
-  const box = $('hearts');
-  const list = ['💗', '💖', '💕', '❤️', '✨'];
-  for (let i = 0; i < n; i++) {
-    const h = document.createElement('div');
-    h.className = 'heart';
-    h.textContent = list[i % list.length];
-    h.style.left = Math.random() * 100 + 'vw';
-    h.style.animationDelay = Math.random() * .6 + 's';
-    box.appendChild(h);
-    setTimeout(() => h.remove(), 3200);
+<!-- 回忆编辑 -->
+<dialog id="dlg">
+  <form method="dialog" id="mForm">
+    <h2 id="mTitle">记一笔</h2>
+    <label>日期</label>
+    <input type="date" id="mDate" required>
+    <label>心情</label>
+    <div class="moods" id="moods"></div>
+    <label>标题</label>
+    <input type="text" id="mHead" placeholder="今天发生了什么？" maxlength="40">
+    <label>写点什么</label>
+    <textarea id="mText" placeholder="把想记住的都写下来…" maxlength="5000"></textarea>
+    <label>照片</label>
+    <div class="prev" id="mPrev"></div>
+    <input type="file" id="mFile" accept="image/*" multiple class="hidden">
+    <label>谁写的</label>
+    <div class="who"><button type="button" class="btn soft" id="w0"></button><button type="button" class="btn soft" id="w1"></button></div>
+    <div class="err" id="mErr"></div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="mDel">删除这条</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn plain" id="mCancel">取消</button>
+      <button type="submit" class="btn" id="mSave">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 资料 -->
+<dialog id="infoDlg">
+  <form method="dialog" id="iForm">
+    <h2>我们俩</h2>
+    <label>第一个人的名字</label><input type="text" id="iN1" maxlength="10" placeholder="比如：小鱼">
+    <label>第二个人的名字</label><input type="text" id="iN2" maxlength="10" placeholder="比如：阿哲">
+    <label>在一起的日子</label><input type="date" id="iStart">
+    <div class="err" id="iErr"></div>
+    <div class="foot"><button type="button" class="btn plain" id="iCancel">取消</button><button type="submit" class="btn">保存</button></div>
+  </form>
+</dialog>
+
+<!-- 确认 -->
+<dialog id="askDlg">
+  <form method="dialog">
+    <h2 id="askT">确定吗？</h2>
+    <p id="askP" style="color:var(--muted)"></p>
+    <div class="foot"><button value="no" class="btn plain">算了</button><button value="yes" class="btn">确定</button></div>
+  </form>
+</dialog>
+
+<dialog id="viewer"><img id="vImg" alt=""></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const parse = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
+const dayDiff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const fmt = s => { const d = parse(s); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; };
+const ls = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+const MOODS = ['🥰','😊','😂','🥹','😴','🍜','✈️','🎬','🎁','😤','😢','🌙'];
+
+let db = null, assets = null;
+let info = { n1:'', n2:'', start:'' };
+let moments = [], dates = [], wishes = [];
+let me = Number(ls.get('me') || 0);
+let filterPhoto = false;
+
+const name = i => (i === 1 ? info.n2 : info.n1) || (i === 1 ? 'Ta' : '我');
+
+function status(msg) { const s = $('status'); s.textContent = msg || ''; s.classList.toggle('hidden', !msg); }
+
+/* ---------- 顶部 ---------- */
+function renderHero() {
+  $('n1').textContent = name(0); $('n2').textContent = name(1);
+  $('me0').textContent = name(0); $('me1').textContent = name(1);
+  $('me0').classList.toggle('on', me === 0); $('me1').classList.toggle('on', me === 1);
+  const nx = $('next');
+  if (info.start) {
+    $('days').textContent = dayDiff(info.start, today()) + 1;
+    $('since').textContent = '从 ' + fmt(info.start) + ' 开始';
+    const up = upcoming()[0];
+    if (up) { nx.textContent = up.left === 0 ? `🎉 今天是「${up.name}」` : `距离「${up.name}」还有 ${up.left} 天`; nx.classList.remove('hidden'); }
+    else nx.classList.add('hidden');
+  } else {
+    $('days').textContent = '—';
+    $('since').textContent = '点「修改资料」填上在一起的日子';
+    nx.classList.add('hidden');
   }
 }
+['me0','me1'].forEach((id, i) => $(id).onclick = () => { me = i; ls.set('me', i); renderHero(); });
 
-function go(id) {
-  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
-  $(id).classList.remove('hidden');
-  if (id === 'match') matchStart();
-  if (id === 'td') tdInit();
-  if (id === 'movie') renderChips();
-  if (id === 'love') loveNext();
-  window.scrollTo(0, 0);
+/* ---------- 纪念日计算 ---------- */
+function nextOccur(dateStr, rep) {
+  const t = today();
+  if (rep === 'once') return { when: dateStr, left: dayDiff(t, dateStr) };
+  const d = parse(dateStr), now = parse(t);
+  let n = new Date(now.getFullYear(), d.getMonth(), d.getDate());
+  if (n < now) n = new Date(now.getFullYear() + 1, d.getMonth(), d.getDate());
+  const s = `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+  return { when: s, left: dayDiff(t, s), years: n.getFullYear() - d.getFullYear() };
 }
-
-function saveNames() {
-  names = [$('n1').value.trim() || '我', $('n2').value.trim() || '男朋友'];
-  store.set('names', names);
-  showMenu();
+function builtIns() {
+  if (!info.start) return [];
+  const out = [];
+  const a = nextOccur(info.start, 'year');
+  out.push({ name: `在一起 ${a.years} 周年`, left: a.left, when: a.when, auto: true, sub: '每年的今天' });
+  const passed = dayDiff(info.start, today()) + 1;
+  const target = Math.max(100, Math.ceil(passed / 100) * 100);
+  out.push({ name: `在一起第 ${target} 天`, left: target - passed, when: '', auto: true, sub: '每满一百天' });
+  return out;
 }
-function resetNames() { $('n1').value = names[0]; $('n2').value = names[1]; go('setup'); }
-function showMenu() { $('title-names').textContent = names[0] + ' & ' + names[1]; go('menu'); }
-
-/* ---------- 默契大考验 ---------- */
-const MATCH_QS = [
-  ['周末更想', '宅家躺平', '出门约会'],
-  ['夜宵选', '烧烤', '火锅', '炸鸡', '泡面'],
-  ['旅行去', '海边', '雪山', '古镇', '大城市'],
-  ['吵架后谁先低头', names => names[0], names => names[1]],
-  ['更喜欢', '猫', '狗'],
-  ['看电影选', '爱情片', '喜剧片', '恐怖片', '动画片'],
-  ['谁更爱吃醋', names => names[0], names => names[1]],
-  ['理想的约会时间', '早上', '下午', '晚上', '深夜'],
-  ['谁先说的喜欢', names => names[0], names => names[1]],
-  ['奶茶甜度', '全糖', '半糖', '少糖', '不要糖'],
-  ['谁更会做饭', names => names[0], names => names[1], '都不会 😂'],
-  ['收到礼物更喜欢', '实用的', '浪漫的', '吃的', '红包'],
-  ['谁睡觉更晚', names => names[0], names => names[1]],
-  ['更想一起养', '一只猫', '一只狗', '一盆植物', '彼此就够了'],
-  ['吵架时更可能', '冷战', '马上说清楚', '先吃饭再说'],
-  ['谁更粘人', names => names[0], names => names[1]],
-  ['一起出门迟到通常是因为谁', names => names[0], names => names[1]],
-  ['最想一起做的事', '看日出', '去游乐园', '学做一道菜', '通宵打游戏'],
-  ['谁拍照技术更好', names => names[0], names => names[1]],
-  ['下雨天适合', '睡觉', '看电影', '出去踩水', '打电话聊天'],
-];
-let m = {};
-function matchStart() {
-  m = { qs: shuffle(MATCH_QS).slice(0, 10), i: 0, score: 0, a1: null };
-  $('m-end').classList.add('hidden');
-  matchRender();
-}
-function matchRender() {
-  const q = m.qs[m.i];
-  m.opts = q.slice(1).map(o => typeof o === 'function' ? o(names) : o);
-  $('m-round').textContent = '题目';
-  $('m-r').textContent = (m.i + 1) + '/' + m.qs.length;
-  $('m-s').textContent = m.score;
-  $('m-play').classList.remove('hidden');
-  $('m-pass').classList.add('hidden');
-  $('m-res').classList.add('hidden');
-  matchAsk(0);
-}
-function matchAsk(p) {
-  const q = m.qs[m.i];
-  $('m-turn').innerHTML = `<span class="tag p${p + 1}">${names[p]}</span> 偷偷选，别让 ta 看到！`;
-  $('m-q').textContent = q[0] + '？';
-  const box = $('m-opts');
-  box.innerHTML = '';
-  m.opts.forEach(o => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.textContent = o;
-    b.onclick = () => p === 0 ? matchP1(o) : matchP2(o);
-    box.appendChild(b);
-  });
-}
-function matchP1(o) {
-  m.a1 = o;
-  $('m-play').classList.add('hidden');
-  $('m-next').textContent = names[1];
-  $('m-pass').classList.remove('hidden');
-}
-function matchShowP2() {
-  $('m-pass').classList.add('hidden');
-  $('m-play').classList.remove('hidden');
-  matchAsk(1);
-}
-function matchP2(o) {
-  const same = o === m.a1;
-  if (same) { m.score += 10; hearts(); }
-  $('m-s').textContent = m.score;
-  $('m-play').classList.add('hidden');
-  $('m-res').classList.remove('hidden');
-  $('m-emoji').textContent = same ? '🥰' : '🤔';
-  $('m-msg').textContent = same ? '心有灵犀！+10' : '哎呀，不一样～';
-  $('m-n1').textContent = names[0]; $('m-a1').textContent = m.a1;
-  $('m-n2').textContent = names[1]; $('m-a2').textContent = o;
-  $('m-nextbtn').textContent = m.i === m.qs.length - 1 ? '看结果' : '下一题';
-}
-function matchNext() {
-  m.i++;
-  if (m.i < m.qs.length) return matchRender();
-  $('m-res').classList.add('hidden');
-  $('m-end').classList.remove('hidden');
-  const s = m.score;
-  const [e, t] = s >= 90 ? ['💍', '天生一对！简直是同一个灵魂'] :
-                 s >= 70 ? ['🥰', '超级默契，羡煞旁人'] :
-                 s >= 50 ? ['😊', '还不错哦，继续加深了解吧'] :
-                 s >= 30 ? ['🤭', '互补型情侣，也很甜'] :
-                           ['😂', '今晚好好聊聊天吧！'];
-  $('m-end-emoji').textContent = e;
-  $('m-end-msg').innerHTML = `默契值 <span style="color:var(--pink)">${s}</span> 分<br>${t}`;
-  $('m-r').textContent = '完成';
-  if (s >= 50) hearts(24);
+function upcoming() {
+  const user = dates.map(d => { const o = nextOccur(d.date, d.rep); return { ...d, ...o, sub: (d.rep === 'once' ? '' : '每年 · ') + fmt(d.date) }; });
+  return [...builtIns(), ...user].filter(x => x.left >= 0).sort((a, b) => a.left - b.left);
 }
 
-/* ---------- 真心话大冒险 ---------- */
-const TD = {
-  sweet: {
-    truth: [
-      '第一次见到我时，对我的第一印象是什么？',
-      '你是什么时候确定喜欢我的？',
-      '我做过最让你心动的一件事是什么？',
-      '你最喜欢我身上哪个地方？',
-      '有没有偷偷翻过我的手机/朋友圈？',
-      '你心里给我们的恋爱打几分？为什么？',
-      '我们在一起后你改变最大的一点是什么？',
-      '你最想和我一起去哪里旅行？',
-      '我生气的时候你内心在想什么？',
-      '说一件你一直没告诉我的小秘密',
-      '如果可以回到我们认识的那天，你想做什么不一样的事？',
-      '你觉得我最可爱的一个小习惯是什么？',
-      '我们之间你最难忘的一天是哪天？',
-      '你有没有因为我偷偷哭过/偷偷笑过？',
-      '你给我的备注是什么？为什么？',
-    ],
-    dare: [
-      '对着对方深情地说三句土味情话',
-      '给对方一个 10 秒的拥抱',
-      '模仿对方生气时的样子',
-      '用撒娇的语气说"我错了"',
-      '给对方按摩肩膀 1 分钟',
-      '用对方的手机发一条朋友圈夸对方（可以设仅自己可见😂）',
-      '盯着对方的眼睛 20 秒，不许笑',
-      '给对方唱一首情歌的副歌',
-      '用三个词形容对方，并解释原因',
-      '亲一下对方的额头',
-      '学一种小动物向对方求抱抱',
-      '让对方在你脸上画一个小图案（可以用口红/笔）',
-      '用五秒钟想一个对方的新昵称并叫三遍',
-      '接下来三轮都要叫对方"宝贝"',
-      '把手机相册里你们最丑的合照给对方看',
-    ],
-  },
-  spicy: {
-    truth: [
-      '我们第一次牵手的时候你在想什么？',
-      '你最喜欢我穿什么样的衣服？',
-      '你觉得我们之间最心动的瞬间是哪一刻？',
-      '你最想让我对你做的一件浪漫的事是什么？',
-      '你会不会偷偷看我睡觉的样子？',
-      '你觉得我什么时候最有魅力？',
-      '你做过关于我的梦吗？说说看',
-      '你最喜欢我们哪一次约会？为什么？',
-    ],
-    dare: [
-      '在对方耳边小声说一句情话',
-      '给对方一个公主抱/被公主抱（注意安全！）',
-      '牵着对方的手，十指相扣 1 分钟',
-      '亲对方的脸颊三下',
-      '和对方跳一支 30 秒的慢舞',
-      '用最温柔的声音说晚安，就像要睡了一样',
-      '让对方选一个部位，你亲一下（脸、手、额头……）',
-      '给对方一个法式的…眼神 😏 持续 10 秒',
-    ],
-  },
+/* ---------- 回忆列表 ---------- */
+function renderMoments() {
+  const box = $('list');
+  const q = $('q').value.trim().toLowerCase();
+  let rows = moments.filter(m => (!filterPhoto || (m.photos||[]).length) &&
+    (!q || (m.title + ' ' + m.text).toLowerCase().includes(q)));
+  if (!moments.length) {
+    box.innerHTML = `<div class="empty"><div class="serif">第一页还空着</div>点下面的「记一笔」，写下你们的第一段回忆吧</div>`;
+    return;
+  }
+  if (!rows.length) { box.innerHTML = `<div class="empty">没有找到相关的回忆</div>`; return; }
+  let html = '', last = '';
+  for (const m of rows) {
+    const d = parse(m.date), key = `${d.getFullYear()}年${d.getMonth()+1}月`;
+    if (key !== last) { html += `<div class="month">${key}</div>`; last = key; }
+    const ph = m.photos || [];
+    const nth = info.start ? dayDiff(info.start, m.date) + 1 : null;
+    html += `<article class="card mo">
+      <div class="top"><span class="date">${esc(fmt(m.date))}${nth > 0 ? ' · 第 ' + nth + ' 天' : ''}</span></div>
+      <h3>${m.mood ? `<span class="mood">${esc(m.mood)}</span>` : ''}${esc(m.title || '无题')}</h3>
+      ${m.text ? `<div class="txt">${esc(m.text)}</div>` : ''}
+      ${ph.length ? `<div class="ph${ph.length === 1 ? ' one' : ''}">${ph.map(id => `<img loading="lazy" src="/_blob/${encodeURIComponent(id)}" data-big="${esc(id)}" alt="照片">`).join('')}</div>` : ''}
+      <div class="by"><span>— ${esc(name(m.who))} 写的</span>${db ? `<span class="acts"><button data-edit="${esc(m.id)}">编辑</button></span>` : ''}</div>
+    </article>`;
+  }
+  box.innerHTML = html;
+}
+$('q').oninput = renderMoments;
+$('fPhoto').onclick = () => { filterPhoto = !filterPhoto; $('fPhoto').classList.toggle('on', filterPhoto); renderMoments(); };
+$('list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) return openEditor(moments.find(m => m.id === ed.dataset.edit));
+  const im = e.target.closest('img[data-big]');
+  if (im) { $('vImg').src = '/_blob/' + encodeURIComponent(im.dataset.big); $('viewer').showModal(); }
+});
+$('viewer').onclick = () => $('viewer').close();
+$('list').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.alt = '照片暂时看不到'; }, true);
+
+/* ---------- 编辑回忆 ---------- */
+let editing = null, draft = null;
+function openEditor(m) {
+  if (!db) return status('需要登录 Claude 才能保存回忆');
+  editing = m || null;
+  draft = { date: m?.date || today(), mood: m?.mood || '', title: m?.title || '', text: m?.text || '', photos: [...(m?.photos || [])], who: m ? m.who : me, removed: [] };
+  $('mTitle').textContent = m ? '修改这段回忆' : '记一笔';
+  $('mDate').value = draft.date; $('mHead').value = draft.title; $('mText').value = draft.text;
+  $('mDel').classList.toggle('hidden', !m);
+  $('mErr').textContent = '';
+  renderDraft();
+  $('dlg').showModal();
+}
+function renderDraft() {
+  $('moods').innerHTML = MOODS.map(e => `<button type="button" class="${draft.mood === e ? 'on' : ''}" data-m="${e}">${e}</button>`).join('');
+  $('w0').textContent = name(0); $('w1').textContent = name(1);
+  $('w0').className = 'btn ' + (draft.who === 0 ? '' : 'soft'); $('w1').className = 'btn ' + (draft.who === 1 ? '' : 'soft');
+  $('mPrev').innerHTML = draft.photos.map((id, i) => `<div><img src="/_blob/${encodeURIComponent(id)}" alt=""><button type="button" data-rm="${i}" aria-label="移除">×</button></div>`).join('')
+    + (assets ? `<button type="button" class="addph" id="addPh" aria-label="添加照片">＋</button>` : '');
+}
+$('moods').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; draft.mood = draft.mood === b.dataset.m ? '' : b.dataset.m; renderDraft(); };
+$('w0').onclick = () => { draft.who = 0; renderDraft(); };
+$('w1').onclick = () => { draft.who = 1; renderDraft(); };
+$('mPrev').onclick = e => {
+  if (e.target.id === 'addPh') return $('mFile').click();
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { draft.removed.push(...draft.photos.splice(Number(rm.dataset.rm), 1)); renderDraft(); }
 };
-let td = { turn: 0, level: 'sweet', kind: null, used: new Set() };
-function tdInit() { tdUpdateWho(); $('lvl-btn').textContent = td.level === 'sweet' ? '🍬 甜甜的（点我切换）' : '🌶️ 微辣（点我切换）'; tdResetCard(); }
-function tdUpdateWho() {
-  const w = $('td-who');
-  w.textContent = names[td.turn];
-  w.className = 'tag p' + (td.turn + 1);
+async function shrink(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type) && file.type !== '') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.86));
+  } catch { return file; }
 }
-function tdResetCard() {
-  $('flip').classList.remove('on');
-  $('td-pick').classList.remove('hidden');
-  $('td-after').classList.add('hidden');
-}
-function draw(kind) {
-  td.kind = kind;
-  let pool = TD[td.level][kind].filter(t => !td.used.has(t));
-  if (!pool.length) { TD[td.level][kind].forEach(t => td.used.delete(t)); pool = TD[td.level][kind]; }
-  const t = pool[Math.random() * pool.length | 0];
-  td.used.add(t);
-  const k = $('td-kind');
-  k.textContent = kind === 'truth' ? '真心话' : '大冒险';
-  k.className = 'kind ' + kind;
-  $('td-text').textContent = t;
-  $('flip').classList.add('on');
-  $('td-pick').classList.add('hidden');
-  $('td-after').classList.remove('hidden');
-}
-function redraw() {
-  $('flip').classList.remove('on');
-  setTimeout(() => draw(td.kind), 350);
-}
-function tdNext() {
-  hearts(8);
-  td.turn = 1 - td.turn;
-  tdUpdateWho();
-  tdResetCard();
-}
-function toggleLevel() { td.level = td.level === 'sweet' ? 'spicy' : 'sweet'; tdInit(); }
+$('mFile').onchange = async () => {
+  const files = [...$('mFile').files]; $('mFile').value = '';
+  if (!files.length || !assets) return;
+  const save = $('mSave'); save.disabled = true;
+  for (let i = 0; i < files.length; i++) {
+    $('mErr').textContent = `正在上传照片 ${i + 1} / ${files.length}…`;
+    try { const r = await assets.upload(await shrink(files[i])); draft.photos.push(r.id); renderDraft(); }
+    catch (e) { $('mErr').textContent = e?.code === 'too_large' ? '有张照片太大了（超过 20MB）' : e?.code === 'quota_or_state' ? '照片空间满了' : '有张照片没传上去，可以再试一次'; save.disabled = false; return; }
+  }
+  $('mErr').textContent = ''; save.disabled = false;
+};
+$('mCancel').onclick = async () => {
+  const fresh = draft.photos.filter(id => !(editing?.photos || []).includes(id));
+  for (const id of fresh) { try { await assets?.delete(id); } catch {} }
+  $('dlg').close();
+};
+$('mForm').onsubmit = async e => {
+  e.preventDefault();
+  draft.date = $('mDate').value || today();
+  draft.title = $('mHead').value.trim(); draft.text = $('mText').value.trim();
+  if (!draft.title && !draft.text && !draft.photos.length) { $('mErr').textContent = '写点什么或者放张照片吧'; return; }
+  const body = { date: draft.date, mood: draft.mood, title: draft.title, text: draft.text, photos: draft.photos, who: draft.who, created: editing?.created || Date.now(), edited: Date.now() };
+  $('mSave').disabled = true;
+  try {
+    if (editing) await db.collection('moments').doc(editing.id).set(body);
+    else await db.collection('moments').add(body);
+    for (const id of draft.removed) { try { await assets?.delete(id); } catch {} }
+    $('dlg').close();
+  } catch (err) { $('mErr').textContent = writeErr(err); }
+  $('mSave').disabled = false;
+};
+$('mDel').onclick = async () => {
+  if (!editing || !(await ask('删掉这段回忆？', '文字和照片都会删掉，找不回来了。'))) return;
+  try {
+    await db.collection('moments').doc(editing.id).delete();
+    for (const id of [...(editing.photos || []), ...draft.photos]) { try { await assets?.delete(id); } catch {} }
+    $('dlg').close();
+  } catch (err) { $('mErr').textContent = writeErr(err); }
+};
+$('fab').onclick = () => openEditor(null);
 
-/* ---------- 今晚看什么 ---------- */
-const DEFAULT_MOVIES = [
-  '怦然心动', '泰坦尼克号', '你的名字。', '爱乐之城', '恋恋笔记本',
-  '真爱至上', '时空恋旅人', '千与千寻', '飞屋环游记', '寻梦环游记',
-  '那些年，我们一起追的女孩', '情书', '星际穿越', '疯狂动物城', '海上钢琴师',
-  '天使爱美丽', '罗马假日', '当幸福来敲门', '楚门的世界', '夏洛特烦恼',
-];
-let movies = store.get('movies', DEFAULT_MOVIES.slice());
-function renderChips() {
-  const box = $('chips');
-  box.innerHTML = '';
-  movies.forEach((mv, i) => {
-    const c = document.createElement('span');
-    c.className = 'chip';
-    c.textContent = mv;
-    const x = document.createElement('button');
-    x.textContent = '×';
-    x.onclick = () => { movies.splice(i, 1); store.set('movies', movies); renderChips(); };
-    c.appendChild(x);
-    box.appendChild(c);
+function writeErr(e) {
+  if (e?.code === 'invalid_argument') return '你现在只能看，不能写（需要被邀请为「编辑者」）';
+  if (e?.code === 'quota_exceeded') return '存储空间满了';
+  return '没保存成功，网络可能不太好，再试一次';
+}
+function ask(t, p) {
+  return new Promise(res => {
+    $('askT').textContent = t; $('askP').textContent = p || '';
+    const d = $('askDlg'); d.returnValue = '';
+    d.onclose = () => res(d.returnValue === 'yes');
+    d.showModal();
   });
 }
-function addMovie() {
-  const v = $('mv-in').value.trim();
-  if (!v) return;
-  movies.push(v);
-  store.set('movies', movies);
-  $('mv-in').value = '';
-  renderChips();
-}
-$('mv-in').addEventListener('keydown', e => { if (e.key === 'Enter') addMovie(); });
-function resetMovies() { movies = DEFAULT_MOVIES.slice(); store.set('movies', movies); renderChips(); }
-let spinning = false;
-function spin() {
-  if (spinning) return;
-  if (!movies.length) { $('slot').textContent = '片单是空的哦～'; return; }
-  spinning = true;
-  const slot = $('slot');
-  slot.classList.remove('done');
-  let n = 0, delay = 50;
-  const total = 22 + (Math.random() * 8 | 0);
-  const tick = () => {
-    slot.textContent = movies[Math.random() * movies.length | 0];
-    n++;
-    if (n < total) { delay *= 1.1; setTimeout(tick, delay); }
-    else {
-      slot.textContent = '🎬 ' + slot.textContent;
-      slot.classList.add('done');
-      hearts(10);
-      spinning = false;
-    }
-  };
-  tick();
-}
 
-/* ---------- 恋爱小问答 ---------- */
-const LOVE_QS = [
-  '如果我们一起开一家店，会开什么店？',
-  '十年后的周末早上，我们在做什么？',
-  '描述一下你心中完美的一天约会',
-  '我们之间有什么只有彼此才懂的梗？',
-  '如果能和对方交换一天身体，你最想做什么？',
-  '你觉得我们最像哪一对动画/电影里的情侣？',
-  '一起许一个今年想完成的小愿望吧',
-  '对方做的哪道菜/买的哪样吃的让你念念不忘？',
-  '如果我们中了 500 万，第一件事做什么？',
-  '说一件对方为你做过但对方自己可能忘了的事',
-  '如果要给我们的故事拍一部电影，叫什么名字？',
-  '你觉得我们俩谁更像小孩子？举个例子',
-  '有什么事是你想和我一起第一次尝试的？',
-  '如果吵架了，你希望对方怎么哄你？',
-  '我们第一次约会都做了什么？还记得细节吗？',
-  '如果我们养一只宠物，给它起什么名字？',
-  '对方最让你安心的一个瞬间是什么？',
-  '说出三件今天/这周因为对方而开心的小事',
-];
-let loveOrder = [], loveI = 0;
-function loveNext() {
-  if (loveI >= loveOrder.length) { loveOrder = shuffle(LOVE_QS); loveI = 0; }
-  $('love-q').textContent = loveOrder[loveI++];
+/* ---------- 资料 ---------- */
+function openInfo() {
+  if (!db) return status('需要登录 Claude 才能保存');
+  $('iN1').value = info.n1; $('iN2').value = info.n2; $('iStart').value = info.start; $('iErr').textContent = '';
+  $('infoDlg').showModal();
 }
+$('editInfo').onclick = openInfo;
+$('iCancel').onclick = () => $('infoDlg').close();
+$('iForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = { n1: $('iN1').value.trim(), n2: $('iN2').value.trim(), start: $('iStart').value };
+  try { await db.doc('meta/info').set(body); $('infoDlg').close(); } catch (err) { $('iErr').textContent = writeErr(err); }
+};
 
-if (names) showMenu();
+/* ---------- 纪念日 ---------- */
+function renderDates() {
+  const box = $('dateList');
+  const list = upcoming();
+  const past = dates.filter(d => d.rep === 'once' && dayDiff(today(), d.date) < 0)
+    .map(d => ({ ...d, ago: -dayDiff(today(), d.date) }));
+  if (!list.length && !past.length) { box.innerHTML = `<div class="empty"><div class="serif">还没有纪念日</div>先在「修改资料」里填上在一起的日子</div>`; return; }
+  box.innerHTML = list.map(x => `<div class="card dt">
+      <div class="n"><b>${x.left === 0 ? '今天' : x.left}</b><span>${x.left === 0 ? '🎉' : '天后'}</span></div>
+      <div class="i"><div>${esc(x.name)}</div><div>${esc(x.sub || '')}${x.when ? ' · ' + esc(fmt(x.when)) : ''}</div></div>
+      ${x.auto || !db ? '' : `<button class="x" data-dd="${esc(x.id)}" aria-label="删除">✕</button>`}
+    </div>`).join('')
+    + past.map(x => `<div class="card dt" style="opacity:.75">
+      <div class="n"><b>${x.ago}</b><span>天前</span></div>
+      <div class="i"><div>${esc(x.name)}</div><div>${esc(fmt(x.date))}</div></div>
+      ${db ? `<button class="x" data-dd="${esc(x.id)}" aria-label="删除">✕</button>` : ''}
+    </div>`).join('');
+}
+$('dDate').value = today();
+$('dAdd').onclick = async () => {
+  const n = $('dName').value.trim(), d = $('dDate').value;
+  if (!db) return status('需要登录 Claude 才能保存');
+  if (!n || !d) return;
+  try { await db.collection('dates').add({ name: n, date: d, rep: $('dRep').value, created: Date.now() }); $('dName').value = ''; }
+  catch (err) { status(writeErr(err)); }
+};
+$('dateList').onclick = async e => {
+  const b = e.target.closest('[data-dd]'); if (!b) return;
+  const d = dates.find(x => x.id === b.dataset.dd);
+  if (await ask(`删掉「${d?.name || ''}」？`)) { try { await db.collection('dates').doc(b.dataset.dd).delete(); } catch (err) { status(writeErr(err)); } }
+};
+
+/* ---------- 心愿单 ---------- */
+function renderWishes() {
+  const done = wishes.filter(w => w.done).length;
+  $('wCount').textContent = `${done} / ${wishes.length}`;
+  $('wBar').style.width = wishes.length ? (done / wishes.length * 100) + '%' : '0';
+  const box = $('wList');
+  if (!wishes.length) { box.innerHTML = `<div class="empty" style="padding:20px"><div class="serif">想和 Ta 一起做的事</div>一条一条写下来，做完一件就打个勾</div>`; return; }
+  const sorted = [...wishes].sort((a, b) => (a.done - b.done) || (b.created - a.created));
+  box.innerHTML = sorted.map(w => `<div class="wi${w.done ? ' done' : ''}">
+    <button class="ck" data-wt="${esc(w.id)}" aria-label="完成">${w.done ? '✓' : ''}</button>
+    <span class="t">${esc(w.text)}</span>
+    ${w.done && w.doneAt ? `<span class="d">${esc(fmt(w.doneAt))}</span>` : ''}
+    ${db ? `<button class="x" data-wx="${esc(w.id)}" aria-label="删除">✕</button>` : ''}
+  </div>`).join('');
+}
+const addWish = async () => {
+  const t = $('wIn').value.trim(); if (!t) return;
+  if (!db) return status('需要登录 Claude 才能保存');
+  try { await db.collection('wishes').add({ text: t, done: false, created: Date.now() }); $('wIn').value = ''; }
+  catch (err) { status(writeErr(err)); }
+};
+$('wAdd').onclick = addWish;
+$('wIn').onkeydown = e => { if (e.key === 'Enter') addWish(); };
+$('wList').onclick = async e => {
+  const t = e.target.closest('[data-wt]'), x = e.target.closest('[data-wx]');
+  if (!db) return;
+  try {
+    if (t) { const w = wishes.find(w => w.id === t.dataset.wt); const { id, ...rest } = w; await db.collection('wishes').doc(id).set({ ...rest, done: !w.done, doneAt: !w.done ? today() : '' }); }
+    if (x && await ask('删掉这个心愿？')) await db.collection('wishes').doc(x.dataset.wx).delete();
+  } catch (err) { status(writeErr(err)); }
+};
+
+/* ---------- 标签页 ---------- */
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['moments','dates','wishes'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  $('fab').classList.toggle('hidden', b.dataset.tab !== 'moments');
+};
+
+function renderAll() { renderHero(); renderMoments(); renderDates(); renderWishes(); }
+renderAll();
+$('list').innerHTML = `<div class="empty">正在翻开相册…</div>`;
+
+/* ---------- 连接数据库 ---------- */
+(async () => {
+  try { db = await window.claude?.use?.('db'); } catch { db = null; }
+  if (!db) {
+    $('list').innerHTML = `<div class="empty"><div class="serif">打不开相册</div>请在 Claude 里登录后打开这个页面，回忆才会保存下来，两个人都能看到。</div>`;
+    $('fab').classList.add('hidden');
+    return;
+  }
+  try { assets = await window.claude.use('assets'); } catch { assets = null; }
+  let loaded = false;
+  const timer = setTimeout(() => { if (!loaded) status('数据还没加载出来，网络可能有点慢…'); }, 10000);
+  const done = snap => { if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); status(''); } };
+  const fail = () => { clearTimeout(timer); status('连接断开了，刷新一下页面试试'); };
+  const rows = snap => snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  db.doc('meta/info').onSnapshot(s => { info = { n1:'', n2:'', start:'', ...(s.exists ? s.data() : {}) }; renderAll(); if (!s.exists && !s.metadata.fromCache && !ls.get('askedInfo')) { ls.set('askedInfo','1'); openInfo(); } }, fail);
+  db.collection('moments').orderBy('date', 'desc').onSnapshot(s => {
+    moments = rows(s).sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+    done(s); renderMoments();
+  }, fail);
+  db.collection('dates').onSnapshot(s => { dates = rows(s); renderDates(); renderHero(); }, fail);
+  db.collection('wishes').onSnapshot(s => { wishes = rows(s); renderWishes(); }, fail);
+})();
+}
 </script>
 </body>
 </html>
